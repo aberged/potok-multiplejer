@@ -19,6 +19,9 @@ import './dev-theme.css';
 // - `?lag=400` delays every delivery by up to that many ms, out of order;
 // - `?drop=0.2` writes a value but loses the answer, as a call that timed out;
 // - `?nofleet=1` keeps the player's battleship fleets "on another device";
+// - `?lang=en` or `sr-Cyrl` plays the page's language (Potok says it on
+//   <html lang>); the bar's language links reload this tab in another one,
+//   keeping the address, as Potok's language switch does;
 // - `?seed=demo` writes a few games, once (Reset starts over).
 
 import { commitOf } from './model/commit';
@@ -128,6 +131,9 @@ function takeWrite(): boolean {
 }
 
 export function installDevPlayers() {
+  const lang = params.get('lang');
+  if (lang === 'sr' || lang === 'sr-Cyrl' || lang === 'en') document.documentElement.lang = lang;
+
   const sdk = window.potok as PotokSdk;
   const insertValue = sdk.insertValue.bind(sdk);
   const getCurrentProfile = sdk.getCurrentProfile.bind(sdk);
@@ -215,6 +221,25 @@ function devBar(channel: BroadcastChannel) {
     link.target = '_blank';
     link.textContent = name;
     link.style.cssText = 'color:#93c5fd;text-decoration:underline;';
+    bar.append(link);
+  }
+
+  // Another language, in this tab, as Potok's switch does: the page loads again at the same address.
+  for (const [code, name] of [['sr', 'lat'], ['sr-Cyrl', 'ћир'], ['en', 'en']]) {
+    const link = document.createElement('a');
+    const url = new URL(location.href);
+    url.searchParams.set('lang', code);
+    link.href = url.toString();
+    link.textContent = name;
+    link.id = `mp-dev-lang-${code}`;
+    link.style.cssText = `color:${(params.get('lang') ?? 'sr') === code ? '#fff' : '#fde68a'};text-decoration:underline;`;
+    // The address changes while the app runs (`linkGroup`), so it is read at the click.
+    link.addEventListener('click', (event) => {
+      event.preventDefault();
+      const now = new URL(location.href);
+      now.searchParams.set('lang', code);
+      location.assign(now.toString());
+    });
     bar.append(link);
   }
 

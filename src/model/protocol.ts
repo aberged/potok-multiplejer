@@ -129,6 +129,13 @@ export function parseValue(value: PotokValue | PotokListedValue): Entry | null {
   return { id: value.id, by: value.creator_id, name: value.creator_username, at: Number.isFinite(at) ? at : null, msg };
 }
 
+/** The game a value opened, if it is exactly the `open` with that id (as the page's address names it). */
+export function openOf(value: PotokValue | PotokListedValue, openId: number): string | null {
+  if (value.id !== openId) return null;
+  const entry = parseValue(value);
+  return entry && entry.msg.t === 'open' && entry.msg.p === entry.by ? entry.msg.g : null;
+}
+
 /** The data to write for a message: `v` first, without the empty fields. */
 export function encode(msg: Msg): PotokData {
   const data: PotokData = { v: 1 };

@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { encode, gameIdFrom, parseData, parseValue, type Msg } from './protocol';
+import { encode, gameIdFrom, openOf, parseData, parseValue, type Msg } from './protocol';
 
 const G = 'abcdefghij12';
 const HASH = 'a'.repeat(64);
@@ -79,6 +79,32 @@ describe('parseValue', () => {
   it('skips values that are not messages', () => {
     expect(parseValue({ ...value, data: { x: 1 } })).toBeNull();
     expect(parseValue({ ...value, data: null })).toBeNull();
+  });
+});
+
+describe('openOf', () => {
+  const open = {
+    id: 42,
+    content: '',
+    data: { v: 1, t: 'open', g: G, game: 'xo', first: 0, p: 10 },
+    content_format: 'markdown' as const,
+    is_data: true,
+    group_id: 1,
+    parent_id: null,
+    creator_id: 10,
+    creator_username: 'ana',
+    description_id: null,
+  };
+
+  it('finds the game of the open the address names', () => {
+    expect(openOf(open, 42)).toBe(G);
+  });
+
+  it('finds nothing in another value, a value that is not an open, or a forged one', () => {
+    expect(openOf(open, 41)).toBeNull();
+    expect(openOf({ ...open, data: { v: 1, t: 'join', g: G, p: 10 } }, 42)).toBeNull();
+    expect(openOf({ ...open, creator_id: 11 }, 42)).toBeNull();
+    expect(openOf({ ...open, data: { x: 1 } }, 42)).toBeNull();
   });
 });
 

@@ -1,7 +1,9 @@
 // What the viewer does. Every write goes through `write`, which shows what
 // went wrong and takes the answer in right away (Potok sends the same value
 // live a moment later, and that copy is dropped by its id). An action that is
-// on its way is `busy`, so a second tap does nothing.
+// on its way is `busy`, so a second tap does nothing. The screens go through
+// `showTable` and `showLobby`, which keep the game on screen in the page's
+// address (address.ts).
 
 import type { BsState } from '../games/bs/rules';
 import type { C4State } from '../games/c4/rules';
@@ -11,7 +13,9 @@ import { canonFleet, fits, normalize, randomFleet, shipAt, xOf, yOf } from '../m
 import { SECTION_PAGE } from '../model/lobby';
 import { newGameId, type GameKind, type Msg, type Seat } from '../model/protocol';
 import { seatOf } from '../model/table';
+import type { PotokValue } from '../potok';
 import { ui } from '../words';
+import { linkTo } from './address';
 import { fetchGame, ingestValue } from './data';
 import { saveFleet } from './fleets';
 import { send, sendError } from './net';
@@ -30,28 +34,34 @@ async function run(key: string, task: () => Promise<void>) {
   }
 }
 
-async function write(msg: Msg): Promise<boolean> {
+/** Sends a message; the written value, or null after telling the viewer what went wrong. */
+async function write(msg: Msg): Promise<PotokValue | null> {
   const reply = await send(msg);
   if (!reply.ok) {
     toast(sendError(reply.error), 'error');
-    return false;
+    return null;
   }
   ingestValue(reply.value, true);
-  return true;
+  return reply.value;
 }
 
+/** The lobby, as a new entry of the browser's history. */
 export function showLobby() {
   update((s) => {
     s.screen = { kind: 'lobby' };
     s.dialog = null;
   });
+  linkTo(null, true);
 }
 
+/** A game, as a new entry of the browser's history. */
 export function showTable(g: string) {
   update((s) => {
     s.screen = { kind: 'table', g };
     s.dialog = null;
   });
+  const game = state.games[g];
+  if (game) linkTo(game.openId, true);
   if (!state.complete[g]) void fetchGame(g);
 }
 
@@ -85,27 +95,37 @@ async function openTable(game: GameKind, g: string, first: Seat, forId: number |
   const me = state.me;
   if (!me) return;
   await run('open', async () => {
-    if (!(await write({ t: 'open', g, game, first, p: me.id, for: forId, after, commit }))) return;
+    const value = await write({ t: 'open', g, game, first, p: me.id, for: forId, after, commit });
+    if (!value) return;
     if (after) rematchIds.delete(after);
     update((s) => {
       s.dialog = null;
       s.screen = { kind: 'table', g };
     });
+    linkTo(value.id, true);
   });
 }
 
 export function sit(g: string) {
   const game = state.games[g];
   if (!game || !state.me) return;
-  if (game.kind === 'bs') startPlacement({ mode: 'join', g });
-  else void join(g, null);
+  if (game.kind !== 'bs') {
+    void join(g, null);
+    return;
+  }
+  // The fleet editor belongs to its table: a reload while placing comes back to the table.
+  linkTo(game.openId, true);
+  startPlacement({ mode: 'join', g });
 }
 
 async function join(g: string, commit: string | null) {
   const me = state.me;
   if (!me) return;
   await run(`join:${g}`, async () => {
-    if (await write({ t: 'join', g, p: me.id, commit })) update((s) => (s.screen = { kind: 'table', g }));
+    if (!(await write({ t: 'join', g, p: me.id, commit }))) return;
+    update((s) => (s.screen = { kind: 'table', g }));
+    const game = state.games[g];
+    if (game) linkTo(game.openId, true);
   });
 }
 
@@ -229,8 +249,12 @@ export function confirmPlacement() {
   else void join(target.g, commit);
 }
 
+/** Back where the fleet editor was opened from: the table to sit at, the game a rematch follows, or the lobby. */
 export function cancelPlacement() {
   const screen = state.screen;
-  if (screen.kind === 'placement' && screen.target.mode === 'join') showTable(screen.target.g);
+  if (screen.kind !== 'placement') return;
+  const target = screen.target;
+  const from = target.mode === 'join' ? target.g : target.after;
+  if (from && state.games[from]) showTable(from);
   else showLobby();
 }

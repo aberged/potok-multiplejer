@@ -11,10 +11,11 @@
 
 import { rulesFor } from '../games/registry';
 import { lobbyCutoff, olderCutoff } from '../model/lobby';
-import { parseValue, type Entry } from '../model/protocol';
+import { openOf, parseValue, type Entry } from '../model/protocol';
 import { foldGame, type Game } from '../model/table';
 import type { PotokError, PotokListedValue, PotokListOptions, PotokValue } from '../potok';
 import { ui } from '../words';
+import { addressed, linkTo, listenAddress, readAddress } from './address';
 import { runAuto } from './auto';
 import { pruneFleets } from './fleets';
 import { state, toast, update, type Phase } from './state';
@@ -70,7 +71,56 @@ export async function boot() {
     .catch(() => {});
 
   window.potok.onNewValue((value) => ingestValue(value, true));
+  listenAddress((openId) => void showAddressed(openId));
+  // The game in the address opens next to the lobby, which loads as before.
+  const at = await readAddress();
+  if (at !== null) void openLinked(at);
   await loadLobby();
+}
+
+/** The game of an open's id: among those known, or read from the list, whole. */
+export async function resolveGame(openId: number): Promise<string | null> {
+  const known = Object.values(state.games).find((game) => game.openId === openId);
+  if (known) {
+    if (!state.complete[known.g]) await fetchGame(known.g);
+    return known.g;
+  }
+  const reply = await list({ afterId: openId - 1, limit: 1 });
+  const g = reply.ok && reply.values[0] ? openOf(reply.values[0], openId) : null;
+  if (!g) return null;
+  if (!state.complete[g]) await fetchGame(g);
+  await settled();
+  return state.games[g] ? g : null;
+}
+
+/** On boot: the game the address names, unless the viewer went on meanwhile. */
+async function openLinked(openId: number) {
+  const g = await resolveGame(openId);
+  if (state.screen.kind !== 'lobby' || addressed() !== openId) return;
+  if (!g) {
+    linkTo(null, false);
+    toast(ui.t('gameMissing'), 'error');
+    return;
+  }
+  update((s) => (s.screen = { kind: 'table', g }));
+  // An open that lost to an earlier one of the same game: the address names the one that counts.
+  linkTo(state.games[g].openId, false);
+}
+
+/** Back or Forward: the lobby, or the game of that entry. The address is there already. */
+async function showAddressed(openId: number | null) {
+  update((s) => {
+    s.dialog = null;
+    if (openId === null) s.screen = { kind: 'lobby' };
+  });
+  if (openId === null) return;
+  const g = await resolveGame(openId);
+  if (addressed() !== openId) return;
+  if (g) update((s) => (s.screen = { kind: 'table', g }));
+  else {
+    update((s) => (s.screen = { kind: 'lobby' }));
+    toast(ui.t('gameMissing'), 'error');
+  }
 }
 
 // How far back the lobby has read. Every value with an id at or above

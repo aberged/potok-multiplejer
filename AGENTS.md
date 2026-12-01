@@ -6,7 +6,7 @@ Uputstvo za AI agente koji rade u ovom repou. Šta Multiplejer radi, protokol po
 
 Multiplejer je potok aplikacija sa igrama za dvoje: iks-oks, četiri u nizu i potapanje podmornica. Napravljena je po šablonu potok-vite: Vite, TypeScript, Tailwind, daisyUI sa prefiksom `d-` i lit-html.
 
-`npm run build` pravi jedan fajl, `dist/potok-build.html`, koji se nalepi u opis grupe. Potok ga pokreće u sandboxed iframe-u, bez `allow-same-origin`.
+`npm run build` pravi jedan fajl, `dist/potok-build.html`, koji se otprema u opis grupe (Uredi grupu, Opis, **Otpremi ZIP**). Potok ga pokreće u sandboxed iframe-u, bez `allow-same-origin`.
 
 ## Komande
 
@@ -34,7 +34,7 @@ Linter ne postoji. `npm test` proverava model i pravila, a `npm run build` tipov
 - `src/style.css`: Tailwind, daisyUI i sopstvena `mp-` pravila u izgledu Potoka.
 - `src/dev-tools.ts`: samo za dev, ne ulazi u build.
 
-`src/potok.ts`, `src/potok-dev.ts` i `vite.config.ts` prate API potok-ide-a i wrapper. Ne menjaj ih, osim ako zadatak to izričito traži. Ono što dev mock ne ume (više igrača, isporuka među tabovima) dodaje `dev-tools.ts`.
+`src/potok.ts`, `src/potok-dev.ts` i `vite.config.ts` prate API potok-ide-a i wrapper, a uzeti su iz potok-vite na `c90d77e`. Ne menjaj ih, osim ako zadatak to izričito traži; novija verzija se uzima cela iz šablona. Ono što dev mock ne ume (više igrača, isporuka među tabovima) dodaje `dev-tools.ts`.
 
 ## Pravila
 
@@ -50,6 +50,7 @@ Kršenje ovih pravila obično prolazi `npm run dev`, pa i `npm run build`, a apl
 - **Fold ne čita ništa sa uređaja.** Sve što odlučuje o partiji mora biti u vrednostima, da bi svaki klijent video isto. Flota sa uređaja služi samo za automatske upise i prikaz sopstvene table.
 - **Flota se čuva pre upisa** koji na nju obavezuje (`saveFleet` pre `open`/`join`).
 - **Limit upisa je 30 zaredom**, a obnavlja se tokom 10 s. Automatski upisi zato idu najviše jednom po tabu i čekaju na `rate_limited`.
+- **Ekrani idu kroz `showTable` i `showLobby`** (`store/actions.ts`), koji upisuju partiju u adresu strane (`store/address.ts`). Ne postavljaj `state.screen` na sto ili salu mimo njih. Izuzeci su `listenAddress` i otvaranje iz adrese pri pokretanju, jer je adresa tada već tu.
 - **`updateDescription` menja i ponovo pokreće samu aplikaciju.** Ne koristi ga za čuvanje stanja.
 - **daisyUI klase** (`btn`, `table`...) rade u Potok-u, ali u dev-u nisu stilizovane. Aplikacija se crta sopstvenim `mp-` klasama.
 
@@ -73,5 +74,6 @@ Igre za dvoje u grupi. Član otvori sto (`open`), drugi sedne (`join`) i igraju 
 - **Oblik `data`:** tabela u [README.md](README.md#podaci). Vrednosti su van kolekcija, pa ih vidi i aplikacija Pregled.
 - **Stanje:** `foldGame(vrednosti partije)`. Prva vrednost koja se uklapa dobija mesto, ostalo se ignoriše.
 - **Podmornice:** flota ostaje na uređaju, a javno se objavljuje samo heš. Odgovori na gađanja idu automatski, a na kraju se flota otkriva i proverava.
+- **Adresa:** partija na ekranu je `?at=<openId>` (`linkGroup` sa `push`), pa osvežavanje i promena jezika ostaju na njoj, a Nazad vraća u salu.
 - **Sala:** samo cele partije, po 20 u sekciji uz „Prikaži još“. „Učitaj starije partije“ čita unazad još 40 stolova (`loadOlder` u `store/data.ts`, granica iz `olderCutoff`).
 - **Ko vidi:** samo članovi grupe. Gost dobija „Prijavi se“.

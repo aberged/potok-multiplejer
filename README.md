@@ -16,10 +16,10 @@ npm run build    # tsc + vite build → dist/potok-build.html
 ## Objavljivanje
 
 1. Pokreni `npm run build`.
-2. U Potok-u otvori grupu, pa **Izmeni grupu** i uključi **Koristi API**.
-3. U polje **Opis** nalepi ceo sadržaj `dist/potok-build.html` i sačuvaj.
+2. U Potok-u otvori grupu, pa **Uredi grupu**, i na kartici **Opis** uključi **Opis je aplikacija (API)**.
+3. Klikni **Otpremi ZIP**, izaberi `dist/potok-build.html` (ili ZIP u kome je samo on) i klikni **Sačuvaj izmene**.
 
-Aplikacija može da bude i alternativni opis grupe: **Alternativni opisi**, pa **Novi opis**, uključi **Koristi API**, nalepi build i klikni **Sačuvaj opis**. Ne traži podešavanje ni kolekcije.
+Aplikacija može da bude i alternativni opis grupe: **Alternativni opisi**, pa **Novi opis**, uključi **Opis je aplikacija (API)**, otpremi build dugmetom **Otpremi ZIP** i klikni **Sačuvaj opis**. Ne traži podešavanje ni kolekcije.
 
 ## Šta igrači vide
 
@@ -30,6 +30,19 @@ Aplikacija može da bude i alternativni opis grupe: **Alternativni opisi**, pa *
 - Sto za koji niko ne sedne nestaje iz sale posle 24 sata.
 
 Igraju i gledaju samo članovi grupe. Nečlanu i gostu `listValues` vraća `not_a_member`, pa gost dobija dugme „Prijavi se“ (`openLogin()`).
+
+## Adresa
+
+Partija na ekranu stoji u adresi strane, kao `?at=<id>`. To je id `open` vrednosti partije (`game.openId`), jedinstven i isti za sve. Iframe ne menja adresu sam: upisuje je `linkGroup`, a Potok tu proverava samo da je broj pozitivan ([src/store/address.ts](src/store/address.ts)). Zato:
+
+- **Osvežavanje strane, promena jezika i obnova veze** otvaraju aplikaciju na istoj partiji, i za igrača i za gledaoca. Potok-ov izbor jezika vraća na istu adresu, zajedno sa `?at=`.
+- **Ulazak u partiju i povratak u salu** su novi koraci istorije pregledača (`push`). Nazad vraća iz partije u salu, a Napred opet u partiju (`onLinkedGroupChange`).
+- **Adresa može da se podeli:** ko je otvori, vidi tu partiju, i kad je starija od onoga što sala učita. Aplikacija je tada pročita preko `listValues({afterId})`.
+- **Ekran za flotu ne menja adresu.** Kad se sedne za sto podmornica, u adresi je taj sto, pa osvežavanje vraća na njega, a ne na postavljenu flotu.
+- **Ne pamte se** dijalozi, „Prikaži još“ ni otvorene „Završene partije“. Sala nema ništa u adresi.
+- **Adresa koja ne vodi ni na jednu partiju** vraća u salu, uz poruku „Ova partija nije pronađena.“
+
+Ako Potok odbije upis adrese (aplikacija otvorena u sheet-u, Safari koji ograničava izmene), adresa samo ne prati, a aplikacija radi kao i pre.
 
 ## Podaci
 
@@ -92,8 +105,9 @@ U `npm run dev` [src/dev-tools.ts](src/dev-tools.ts) dodaje više igrača u viš
 - `?lag=400` kasni sa isporukom do toliko ms i meša redosled.
 - `?drop=0.2` upiše vrednost, ali izgubi odgovor, kao poziv koji je istekao.
 - `?nofleet=1` glumi igrača čija je flota na drugom uređaju.
+- `?lang=en` ili `sr-Cyrl` glumi jezik strane, koji Potok šalje u `<html lang>`.
 
-Traka u donjem levom uglu otvara druge igrače u novom tabu. Dugme **Reset** briše sve vrednosti i flote u svim tabovima.
+Traka u donjem levom uglu otvara druge igrače u novom tabu. Linkovi za jezik (*lat*, *ћир*, *en*) ponovo učitaju isti tab na drugom jeziku i zadrže adresu, kao Potok-ov izbor jezika. Dugme **Reset** briše sve vrednosti i flote u svim tabovima.
 
 ## Struktura
 
@@ -104,7 +118,7 @@ Traka u donjem levom uglu otvara druge igrače u novom tabu. Dugme **Reset** bri
 | [src/store/](src/store/) | stanje, učitavanje, radnje, automatski upisi i flote na uređaju |
 | [src/views/](src/views/) | lit-html prikaz; `icons.ts` piše `npm run icons` |
 | [src/i18n.ts](src/i18n.ts) | reči: srpski je referenca, ćirilica se računa, engleski je poseban rečnik |
-| [src/potok.ts](src/potok.ts), [src/potok-dev.ts](src/potok-dev.ts), [vite.config.ts](vite.config.ts) | iz šablona, bez izmena |
+| [src/potok.ts](src/potok.ts), [src/potok-dev.ts](src/potok-dev.ts), [vite.config.ts](vite.config.ts) | iz šablona potok-vite (`c90d77e`), bez izmena |
 
 ## Logo
 
