@@ -1,0 +1,57 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" width="512" height="512">
+  <title>Multiplejer</title>
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#3B7DEB"/>
+      <stop offset="1" stop-color="#1541A8"/>
+    </linearGradient>
+    <linearGradient id="board" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#FFFFFF"/>
+      <stop offset="1" stop-color="#EAF0FC"/>
+    </linearGradient>
+    <radialGradient id="red" cx="0.36" cy="0.3" r="0.8">
+      <stop offset="0" stop-color="#FF5C7C"/>
+      <stop offset="1" stop-color="#C30F39"/>
+    </radialGradient>
+    <radialGradient id="yellow" cx="0.36" cy="0.3" r="0.8">
+      <stop offset="0" stop-color="#FFD866"/>
+      <stop offset="1" stop-color="#F0960A"/>
+    </radialGradient>
+    <filter id="shadow" x="-30%" y="-30%" width="160%" height="160%">
+      <feDropShadow dx="0" dy="10" stdDeviation="12" flood-color="#06163F" flood-opacity="0.35"/>
+    </filter>
+  </defs>
+
+  <!-- Full-bleed background, so a round or rounded crop looks the same. -->
+  <rect width="512" height="512" fill="url(#bg)"/>
+  <circle cx="420" cy="92" r="150" fill="#FFFFFF" opacity="0.06"/>
+
+  <!-- Board and discs, moved so their weight sits in the middle. -->
+  <g transform="translate(-14 -16)">
+
+  <!-- The board: a game of tic-tac-toe on a white card, tilted. -->
+  <g transform="rotate(-7 248 244)">
+    <rect x="128" y="124" width="240" height="240" rx="38" fill="url(#board)" filter="url(#shadow)"/>
+    <g stroke="#C3D2F0" stroke-width="8" stroke-linecap="round">
+      <path d="M214.7 156 V332 M281.3 156 V332 M160 210.7 H336 M160 277.3 H336"/>
+    </g>
+    <!-- X for the player who moves first, O for the other, in the app's colors. -->
+    <g stroke="#E11D48" stroke-width="16" stroke-linecap="round">
+      <path d="M161.3 157.3 L201.3 197.3 M201.3 157.3 L161.3 197.3"/>
+      <path d="M161.3 290.7 L201.3 330.7 M201.3 290.7 L161.3 330.7"/>
+    </g>
+    <circle cx="248" cy="244" r="22" fill="none" stroke="#F59E0B" stroke-width="16"/>
+  </g>
+
+  <!-- Two discs of four in a row over the board's corner: the two players. -->
+  <g filter="url(#shadow)">
+    <circle cx="398" cy="338" r="46" fill="url(#yellow)"/>
+    <circle cx="398" cy="338" r="30" fill="none" stroke="#FFFFFF" stroke-opacity="0.35" stroke-width="5"/>
+  </g>
+  <g filter="url(#shadow)">
+    <circle cx="350" cy="388" r="46" fill="url(#red)"/>
+    <circle cx="350" cy="388" r="30" fill="none" stroke="#FFFFFF" stroke-opacity="0.3" stroke-width="5"/>
+  </g>
+
+  </g>
+</svg>

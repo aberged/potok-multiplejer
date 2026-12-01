@@ -106,6 +106,10 @@ Traka u donjem levom uglu otvara druge igrače u novom tabu. Dugme **Reset** bri
 | [src/i18n.ts](src/i18n.ts) | reči: srpski je referenca, ćirilica se računa, engleski je poseban rečnik |
 | [src/potok.ts](src/potok.ts), [src/potok-dev.ts](src/potok-dev.ts), [vite.config.ts](vite.config.ts) | iz šablona, bez izmena |
 
+## Logo
+
+[logo/multiplejer-logo.svg](logo/multiplejer-logo.svg) je znak aplikacije: tabla za iks-oks, a preko njenog ugla crveni i žuti žeton iz četiri u nizu, za dva igrača. Boje su iste kao u aplikaciji. [logo/multiplejer-avatar-512.png](logo/multiplejer-avatar-512.png) i [logo/multiplejer-avatar-1024.png](logo/multiplejer-avatar-1024.png) su za avatar grupe u Potoku. Podloga je preko celog kvadrata, pa se dobro vidi i kad Potok iseče sliku u krug.
+
 ## Licenca
 
 MIT, vidi [LICENSE](LICENSE). Ikonice su iz Heroicons-a, vidi [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md).
